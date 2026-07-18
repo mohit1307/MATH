@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome — Sign in or Create an Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0b1220;
+    --navy-ink:#131b2e;
+    --navy-panel:#182338;
+    --gold:#e3b23c;
+    --gold-soft:#f0cf7a;
+    --cream:#f4efe6;
+    --slate:#8a93a6;
+    --slate-dim:#5b6479;
+    --danger:#e3673c;
+    --ease:cubic-bezier(0.65,0,0.35,1);
+    --ease-soft:cubic-bezier(0.22,1,0.36,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{height:100%;}
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(ellipse at top left, #101a2c 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, #0e1626 0%, transparent 55%),
+      var(--navy-deep);
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    overflow:hidden;
+    position:relative;
+    padding:24px;
+  }
+
+  /* ---------- ambient signature: drifting aurora blob ---------- */
+  .aurora{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:0.55;
+    filter:blur(60px);
+  }
+  .aurora span{
+    position:absolute;
+    border-radius:50%;
+    mix-blend-mode:screen;
+    animation:drift 22s ease-in-out infinite;
+  }
+  .aurora span:nth-child(1){
+    width:480px;height:480px;
+    background:radial-gradient(circle, rgba(227,178,60,0.35), transparent 70%);
+    top:-120px; left:-100px;
+    animation-duration:26s;
+  }
+  .aurora span:nth-child(2){
+    width:520px;height:520px;
+    background:radial-gradient(circle, rgba(74,110,224,0.30), transparent 70%);
+    bottom:-160px; right:-120px;
+    animation-duration:30s;
+    animation-delay:-8s;
+  }
+  .aurora span:nth-child(3){
+    width:360px;height:360px;
+    background:radial-gradient(circle, rgba(227,103,60,0.18), transparent 70%);
+    top:40%; left:60%;
+    animation-duration:20s;
+    animation-delay:-4s;
+  }
+  @keyframes drift{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%{ transform:translate(40px,-30px) scale(1.08); }
+    66%{ transform:translate(-30px,25px) scale(0.95); }
+  }
+
+  /* ---------- shell ---------- */
+  .shell{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:920px;
+    min-height:560px;
+    background:var(--navy-ink);
+    border-radius:28px;
+    border:1px solid rgba(244,239,230,0.06);
+    box-shadow:0 40px 100px -30px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.02);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    overflow:hidden;
+  }
+
+  /* ---------- side panel (the moving showcase) ---------- */
+  .showcase{
+    position:relative;
+    grid-column:2;
+    grid-row:1;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(227,178,60,0.18), transparent 55%),
+      linear-gradient(160deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.85s var(--ease);
+  }
+
+  .showcase-inner{
+    position:relative;
+    padding:56px 48px;
+    text-align:left;
+    width:100%;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+    opacity:0;
+    transform:translateY(8px);
+    animation:rise 0.7s var(--ease-soft) forwards;
+    animation-delay:0.15s;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;height:1px;
+    background:var(--gold-soft);
+  }
+
+  .showcase h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(28px,3.4vw,38px);
+    line-height:1.15;
+    letter-spacing:-0.01em;
+    margin-bottom:18px;
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise 0.7s var(--ease-soft) forwards;
+    animation-delay:0.28s;
+  }
+  .showcase h1 em{
+    font-style:italic;
+    color:var(--gold);
+  }
+
+  .showcase p{
+    color:var(--slate);
+    font-size:14.5px;
+    line-height:1.7;
+    max-width:320px;
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise 0.7s var(--ease-soft) forwards;
+    animation-delay:0.4s;
+  }
+
+  .orbit{
+    position:absolute;
+    bottom:-90px; right:-90px;
+    width:260px; height:260px;
+    border-radius:44% 56% 60% 40% / 50% 44% 56% 50%;
+    background:linear-gradient(135deg, rgba(227,178,60,0.5), rgba(227,178,60,0.05));
+    animation:morph 12s ease-in-out infinite, spin 30s linear infinite;
+    filter:blur(1px);
+  }
+  @keyframes morph{
+    0%,100%{ border-radius:44% 56% 60% 40% / 50% 44% 56% 50%; }
+    50%{ border-radius:60% 40% 44% 56% / 40% 60% 40% 60%; }
+  }
+  @keyframes spin{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+  }
+
+  @keyframes rise{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- forms area ---------- */
+  .forms{
+    grid-column:1;
+    grid-row:1;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+
+  .panel{
+    width:100%;
+    max-width:360px;
+    padding:24px 12px;
+  }
+
+  .panel-head{
+    margin-bottom:34px;
+  }
+  .panel-head .tag{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+    display:block;
+  }
+  .panel-head h2{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:30px;
+    letter-spacing:-0.01em;
+  }
+  .panel-head span.sub{
+    display:block;
+    margin-top:8px;
+    color:var(--slate);
+    font-size:14px;
+  }
+
+  form{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+  }
+
+  .field{
+    position:relative;
+  }
+  .field input{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid rgba(244,239,230,0.14);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:10px 2px 10px 2px;
+    outline:none;
+    transition:border-color 0.35s var(--ease);
+  }
+  .field label{
+    position:absolute;
+    left:2px;
+    top:10px;
+    color:var(--slate-dim);
+    font-size:15px;
+    pointer-events:none;
+    transform-origin:left top;
+    transition:transform 0.28s var(--ease-soft), color 0.28s var(--ease-soft), top 0.28s var(--ease-soft);
+  }
+  .field .underline{
+    position:absolute;
+    left:0; bottom:0;
+    height:1.5px;
+    width:0%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-soft));
+    transition:width 0.4s var(--ease-soft);
+  }
+  .field input:focus ~ .underline,
+  .field.filled .underline{
+    width:100%;
+  }
+  .field input:focus ~ label,
+  .field.filled label{
+    top:-14px;
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    color:var(--gold-soft);
+  }
+  .field input:focus{
+    border-bottom-color:transparent;
+  }
+
+  .field small.error{
+    display:block;
+    margin-top:6px;
+    font-size:12px;
+    color:var(--danger);
+    height:14px;
+    opacity:0;
+    transform:translateY(-4px);
+    transition:opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .field.invalid small.error{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .field.invalid input{
+    border-bottom-color:var(--danger);
+  }
+
+  .row-between{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:13px;
+    color:var(--slate);
+  }
+  .row-between a{
+    color:var(--slate);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .row-between a:hover{
+    color:var(--gold-soft);
+    border-color:var(--gold-soft);
+  }
+
+  .checkbox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .checkbox input{
+    display:none;
+  }
+  .checkbox .box{
+    width:15px;height:15px;
+    border-radius:4px;
+    border:1.5px solid var(--slate-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:border-color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .checkbox .box::after{
+    content:"";
+    width:7px;height:7px;
+    border-radius:2px;
+    background:var(--gold);
+    transform:scale(0);
+    transition:transform 0.2s var(--ease-soft);
+  }
+  .checkbox input:checked ~ .box{
+    border-color:var(--gold);
+  }
+  .checkbox input:checked ~ .box::after{
+    transform:scale(1);
+  }
+
+  button.submit{
+    position:relative;
+    margin-top:6px;
+    padding:14px 20px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--gold), #c99425);
+    color:#191204;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft), filter 0.25s var(--ease);
+    box-shadow:0 10px 30px -12px rgba(227,178,60,0.6);
+  }
+  button.submit:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.05);
+    box-shadow:0 16px 36px -12px rgba(227,178,60,0.75);
+  }
+  button.submit:active{
+    transform:translateY(0px) scale(0.98);
+  }
+  button.submit .ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.5);
+    transform:scale(0);
+    animation:ripple 0.6s ease-out;
+    pointer-events:none;
+  }
+  @keyframes ripple{
+    to{ transform:scale(3); opacity:0; }
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:var(--slate-dim);
+    font-size:12px;
+    margin:6px 0;
+  }
+  .divider::before,.divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:rgba(244,239,230,0.09);
+  }
+
+  .socials{
+    display:flex;
+    gap:12px;
+  }
+  .socials button{
+    flex:1;
+    padding:11px;
+    border-radius:10px;
+    border:1px solid rgba(244,239,230,0.1);
+    background:rgba(244,239,230,0.02);
+    color:var(--cream);
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:background 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.2s var(--ease);
+  }
+  .socials button:hover{
+    background:rgba(244,239,230,0.06);
+    border-color:rgba(244,239,230,0.2);
+    transform:translateY(-1px);
+  }
+
+  .switch-line{
+    margin-top:28px;
+    text-align:center;
+    font-size:13.5px;
+    color:var(--slate);
+  }
+  .switch-line button{
+    background:none;
+    border:none;
+    color:var(--gold-soft);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+    border-bottom:1px solid transparent;
+    transition:border-color 0.25s var(--ease);
+  }
+  .switch-line button:hover{
+    border-color:var(--gold-soft);
+  }
+
+  /* ---------- panel crossfade/slide logic ---------- */
+  #signin-panel, #signup-panel{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:opacity 0.55s var(--ease-soft), transform 0.55s var(--ease-soft);
+  }
+
+  .forms{ position:relative; }
+
+  .shell.mode-signup .showcase{
+    transform:translateX(-100%);
+  }
+  .shell.mode-signup .forms > #signin-panel{
+    opacity:0;
+    transform:translateX(-24px) scale(0.98);
+    pointer-events:none;
+  }
+  .shell.mode-signup .forms > #signup-panel{
+    opacity:1;
+    transform:translateX(0) scale(1);
+    pointer-events:auto;
+  }
+  .shell.mode-signin .forms > #signup-panel{
+    opacity:0;
+    transform:translateX(24px) scale(0.98);
+    pointer-events:none;
+  }
+  .shell.mode-signin .forms > #signin-panel{
+    opacity:1;
+    transform:translateX(0) scale(1);
+    pointer-events:auto;
+  }
+
+  .shell.mode-signup{
+    grid-template-columns:1fr 1fr;
+  }
+  .shell.mode-signup .showcase{
+    grid-column:1;
+  }
+  .shell.mode-signup .forms{
+    grid-column:2;
+  }
+  .shell.mode-signin .showcase{
+    grid-column:2;
+  }
+  .shell.mode-signin .forms{
+    grid-column:1;
+  }
+  .showcase, .forms{
+    grid-row:1;
+    transition:transform 0.85s var(--ease);
+  }
+
+  /* success toast */
+  .toast{
+    position:fixed;
+    bottom:28px;
+    left:50%;
+    transform:translate(-50%, 20px);
+    background:var(--navy-panel);
+    border:1px solid rgba(227,178,60,0.35);
+    color:var(--cream);
+    padding:14px 22px;
+    border-radius:12px;
+    font-size:13.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.4s var(--ease-soft), transform 0.4s var(--ease-soft);
+    z-index:20;
+    box-shadow:0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+  .toast.show{
+    opacity:1;
+    transform:translate(-50%, 0);
+  }
+  .toast .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 4px rgba(227,178,60,0.18);
+  }
+
+  @media (max-width:820px){
+    .shell{ grid-template-columns:1fr; min-height:auto; }
+    .showcase{ display:none; }
+    .shell.mode-signup .forms, .shell.mode-signin .forms{ grid-column:1; }
+    .forms{ padding:40px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<div class="shell mode-signin" id="shell">
+
+  <div class="showcase" id="showcase">
+    <div class="orbit"></div>
+    <div class="showcase-inner">
+      <span class="eyebrow" id="showcase-eyebrow">Est. today</span>
+      <h1 id="showcase-title">Good to see<br><em>you again.</em></h1>
+      <p id="showcase-copy">Sign in to pick up right where you left off — your workspace, your data, exactly as you left it.</p>
+    </div>
+  </div>
+
+  <div class="forms">
+
+    <!-- SIGN IN -->
+    <div class="panel" id="signin-panel">
+      <div style="width:100%;">
+        <div class="panel-head">
+          <span class="tag">Members</span>
+          <h2>Sign in</h2>
+          <span class="sub">Enter your details to continue.</span>
+        </div>
+        <form id="form-signin" novalidate>
+          <div class="field" data-field>
+            <input type="email" id="si-email" required autocomplete="email">
+            <label for="si-email">Email address</label>
+            <div class="underline"></div>
+            <small class="error">Enter a valid email address</small>
+          </div>
+          <div class="field" data-field>
+            <input type="password" id="si-password" required minlength="6" autocomplete="current-password">
+            <label for="si-password">Password</label>
+            <div class="underline"></div>
+            <small class="error">Password must be at least 6 characters</small>
+          </div>
+          <div class="row-between">
+            <label class="checkbox">
+              <input type="checkbox">
+              <span class="box"></span>
+              Remember me
+            </label>
+            <a href="#">Forgot password?</a>
+          </div>
+          <button type="submit" class="submit">Sign in</button>
+          <div class="divider">or continue with</div>
+          <div class="socials">
+            <button type="button">Google</button>
+            <button type="button">GitHub</button>
+          </div>
+        </form>
+        <p class="switch-line">
+          New here? <button type="button" id="go-signup">Create an account</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="panel" id="signup-panel">
+      <div style="width:100%;">
+        <div class="panel-head">
+          <span class="tag">New here</span>
+          <h2>Create account</h2>
+          <span class="sub">Takes less than a minute.</span>
+        </div>
+        <form id="form-signup" novalidate>
+          <div class="field" data-field>
+            <input type="text" id="su-name" required autocomplete="name">
+            <label for="su-name">Full name</label>
+            <div class="underline"></div>
+            <small class="error">Enter your name</small>
+          </div>
+          <div class="field" data-field>
+            <input type="email" id="su-email" required autocomplete="email">
+            <label for="su-email">Email address</label>
+            <div class="underline"></div>
+            <small class="error">Enter a valid email address</small>
+          </div>
+          <div class="field" data-field>
+            <input type="password" id="su-password" required minlength="6" autocomplete="new-password">
+            <label for="su-password">Password</label>
+            <div class="underline"></div>
+            <small class="error">Password must be at least 6 characters</small>
+          </div>
+          <div class="row-between">
+            <label class="checkbox">
+              <input type="checkbox" required>
+              <span class="box"></span>
+              I agree to the Terms
+            </label>
+          </div>
+          <button type="submit" class="submit">Create account</button>
+        </form>
+        <p class="switch-line">
+          Already have an account? <button type="button" id="go-signin">Sign in</button>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="dot"></span>
+  <span id="toast-text">Welcome back!</span>
+</div>
+
+<script>
+  const shell = document.getElementById('shell');
+  const goSignup = document.getElementById('go-signup');
+  const goSignin = document.getElementById('go-signin');
+  const eyebrow = document.getElementById('showcase-eyebrow');
+  const title = document.getElementById('showcase-title');
+  const copy = document.getElementById('showcase-copy');
+
+  const content = {
+    signin:{
+      eyebrow:"Est. today",
+      title:"Good to see<br><em>you again.</em>",
+      copy:"Sign in to pick up right where you left off — your workspace, your data, exactly as you left it."
+    },
+    signup:{
+      eyebrow:"Start fresh",
+      title:"Let's build<br><em>something new.</em>",
+      copy:"Create an account in seconds and get a clean workspace ready whenever you are."
+    }
+  };
+
+  function switchTo(mode){
+    shell.classList.remove('mode-signin','mode-signup');
+    shell.classList.add('mode-' + mode);
+
+    // fade the showcase text out, swap, fade in — synced with panel slide
+    [eyebrow,title,copy].forEach(el=>{
+      el.style.animation = 'none';
+      el.style.opacity = '0';
+    });
+    setTimeout(()=>{
+      eyebrow.innerHTML = content[mode].eyebrow;
+      title.innerHTML = content[mode].title;
+      copy.innerHTML = content[mode].copy;
+      [eyebrow,title,copy].forEach((el,i)=>{
+        el.style.animation = `rise 0.7s var(--ease-soft) forwards`;
+        el.style.animationDelay = (0.1 + i*0.1) + 's';
+      });
+    }, 220);
+  }
+
+  goSignup.addEventListener('click', ()=> switchTo('signup'));
+  goSignin.addEventListener('click', ()=> switchTo('signin'));
+
+  // floating label "filled" state on load / autofill
+  function refreshFilled(input){
+    const field = input.closest('[data-field]');
+    if(input.value.trim() !== ''){
+      field.classList.add('filled');
+    } else {
+      field.classList.remove('filled');
+    }
+  }
+
+  document.querySelectorAll('[data-field] input').forEach(input=>{
+    input.addEventListener('input', ()=>{
+      refreshFilled(input);
+      input.closest('[data-field]').classList.remove('invalid');
+    });
+    input.addEventListener('blur', ()=> refreshFilled(input));
+  });
+
+  // simple validation + ripple + toast
+  function validateField(input){
+    const field = input.closest('[data-field]');
+    const valid = input.checkValidity();
+    field.classList.toggle('invalid', !valid);
+    return valid;
+  }
+
+  function attachRipple(button){
+    button.addEventListener('click', function(e){
+      const circle = document.createElement('span');
+      const d = Math.max(button.clientWidth, button.clientHeight);
+      circle.style.width = circle.style.height = d + 'px';
+      circle.style.left = (e.clientX - button.getBoundingClientRect().left - d/2) + 'px';
+      circle.style.top = (e.clientY - button.getBoundingClientRect().top - d/2) + 'px';
+      circle.classList.add('ripple');
+      button.appendChild(circle);
+      setTimeout(()=> circle.remove(), 650);
+    });
+  }
+  document.querySelectorAll('button.submit').forEach(attachRipple);
+
+  function showToast(text){
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 2600);
+  }
+
+  document.getElementById('form-signin').addEventListener('submit', e=>{
+    e.preventDefault();
+    const inputs = e.target.querySelectorAll('input[required]');
+    let ok = true;
+    inputs.forEach(i=>{ if(!validateField(i)) ok = false; });
+    if(ok) showToast('Welcome back — signed in successfully.');
+  });
+
+  document.getElementById('form-signup').addEventListener('submit', e=>{
+    e.preventDefault();
+    const inputs = e.target.querySelectorAll('input[required]');
+    let ok = true;
+    inputs.forEach(i=>{
+      if(i.type === 'checkbox'){ if(!i.checked) ok = false; return; }
+      if(!validateField(i)) ok = false;
+    });
+    if(ok) showToast('Account created — welcome aboard.');
+  });
+</script>
+
+</body>
+</html> 

@@ -1,0 +1,3 @@
+Project 4 is a romantic animated web page titled "I Love You Sayang". It uses HTML, CSS, and JavaScript to create a cinematic experience with layered canvas effects, a digital rain background, soft bokeh transitions, glowing countdown text, and a particle-based heart animation. The page is interactive and replays when the user clicks or taps anywhere on the screen.
+
+This project is a creative front-end demo that combines visual design, animation timing, and canvas rendering to deliver a heartfelt presentation.

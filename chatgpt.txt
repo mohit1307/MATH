@@ -1,0 +1,16 @@
+"Most developers use ChatGPT like Google... but these 5 prompts can save you hours every week."
+
+"Prompt 1: Explain this JavaScript code like I'm a beginner."
+Perfect when you're learning a new concept or reading someone else's code.
+
+"Prompt 2: Find the bug in this code and explain why it happens."
+Instead of just fixing the error, you'll understand the root cause.
+
+"Prompt 3: Optimize this JavaScript function for better performance and readability."
+Great for writing cleaner and more professional code.
+
+"Prompt 4: Convert this JavaScript code into React with a step-by-step explanation."
+Perfect if you're moving from JavaScript to React.
+
+"Prompt 5: Generate interview questions based on this project and ask me one by one."
+It's a great way to prepare for technical interviews using your own projects.
